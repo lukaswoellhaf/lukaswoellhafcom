@@ -19,11 +19,14 @@ Object.defineProperty(globalThis, 'localStorage', {
 });
 
 // IntersectionObserver mock (not implemented in jsdom)
-const intersectionObserverMock = vi.fn().mockImplementation(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-}));
+// Must be a function (not an arrow) so `new IntersectionObserver()` is valid.
+const intersectionObserverMock = vi.fn(function () {
+  return {
+    observe: vi.fn(),
+    unobserve: vi.fn(),
+    disconnect: vi.fn(),
+  };
+});
 
 Object.defineProperty(globalThis, 'IntersectionObserver', {
   value: intersectionObserverMock,
