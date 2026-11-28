@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 
-export function useInView(options?: IntersectionObserverInit): [RefObject<HTMLElement>, boolean] {
+export function useInView(
+  options?: IntersectionObserverInit
+): [RefObject<HTMLElement | null>, boolean] {
   const ref = useRef<HTMLElement>(null);
   const [inView, setInView] = useState(false);
 
