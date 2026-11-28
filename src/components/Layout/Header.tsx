@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { featureFlags } from '../../config/features';
@@ -17,7 +17,8 @@ export const Header: React.FC = () => {
   });
   const [iconKey, setIconKey] = useState(0);
   const [langKey, setLangKey] = useState(0);
-  
+  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   // Only track scroll on home page
   const isHomePage = location.pathname === '/';
   const isProjectPage = location.pathname.startsWith('/projects/');
@@ -77,13 +78,27 @@ export const Header: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [isHomePage]);
 
+  // Cancel any pending deferred scroll when the component unmounts
+  useEffect(() => {
+    return () => {
+      if (scrollTimeoutRef.current !== null) {
+        clearTimeout(scrollTimeoutRef.current);
+        scrollTimeoutRef.current = null;
+      }
+    };
+  }, []);
+
   const scrollToSection = (sectionId: string) => {
     setMenuOpen(false);
     if (!isHomePage) {
       // Navigate to home page first, then scroll after navigation
       navigate('/');
       // Wait for navigation to complete, then scroll
-      setTimeout(() => {
+      if (scrollTimeoutRef.current !== null) {
+        clearTimeout(scrollTimeoutRef.current);
+      }
+      scrollTimeoutRef.current = setTimeout(() => {
+        scrollTimeoutRef.current = null;
         if (sectionId === 'contact') {
           window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
         } else {

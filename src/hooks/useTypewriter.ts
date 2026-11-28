@@ -1,25 +1,37 @@
 import { useEffect, useState } from 'react';
 
 export function useTypewriter(text: string, speed = 55, startDelay = 0) {
-  const [displayed, setDisplayed] = useState('');
-  const [done, setDone] = useState(false);
+  const [count, setCount] = useState(0);
+  const [renderedText, setRenderedText] = useState(text);
+
+  // Reset the animation synchronously when the text changes, instead of
+  // clearing state inside an effect (which triggers cascading renders).
+  if (renderedText !== text) {
+    setRenderedText(text);
+    setCount(0);
+  }
+
+  const displayed = text.slice(0, count);
+  const done = count >= text.length;
 
   useEffect(() => {
-    setDisplayed('');
-    setDone(false);
-    let i = 0;
+    let interval: ReturnType<typeof setInterval> | undefined;
+
     const timeout = setTimeout(() => {
-      const interval = setInterval(() => {
+      let i = 0;
+      interval = setInterval(() => {
         i++;
-        setDisplayed(text.slice(0, i));
+        setCount(i);
         if (i >= text.length) {
           clearInterval(interval);
-          setDone(true);
         }
       }, speed);
-      return () => clearInterval(interval);
     }, startDelay);
-    return () => clearTimeout(timeout);
+
+    return () => {
+      clearTimeout(timeout);
+      if (interval) clearInterval(interval);
+    };
   }, [text, speed, startDelay]);
 
   return { displayed, done };
