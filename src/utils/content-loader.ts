@@ -14,7 +14,7 @@ export async function loadProfile(language: Language = 'en'): Promise<Profession
     const module = await import(`../content/profile-${language}.json`);
     return module.default as ProfessionalProfile;
   } catch (error) {
-    throw new Error(`Failed to load profile: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Failed to load profile: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   }
 }
 
@@ -25,7 +25,7 @@ export async function loadExperience(language: Language = 'en'): Promise<WorkExp
     // Sort by startDate descending (most recent first)
     return entries.sort((a, b) => b.startDate.localeCompare(a.startDate));
   } catch (error) {
-    throw new Error(`Failed to load experience: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Failed to load experience: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   }
 }
 
@@ -34,7 +34,7 @@ export async function loadSkills(language: Language = 'en'): Promise<SkillsCateg
     const module = await import(`../content/skills-${language}.json`);
     return module.default as SkillsCategory;
   } catch (error) {
-    throw new Error(`Failed to load skills: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Failed to load skills: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   }
 }
 
@@ -45,7 +45,7 @@ export async function loadEducation(language: Language = 'en'): Promise<Educatio
     // Sort by graduationDate descending
     return records.sort((a, b) => b.graduationDate.localeCompare(a.graduationDate));
   } catch (error) {
-    throw new Error(`Failed to load education: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Failed to load education: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   }
 }
 
@@ -71,7 +71,7 @@ export async function loadCertifications(language: Language = 'en'): Promise<Cer
     // Sort by issueDate descending
     return enriched.sort((a, b) => b.issueDate.localeCompare(a.issueDate));
   } catch (error) {
-    throw new Error(`Failed to load certifications: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Failed to load certifications: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   }
 }
 
@@ -139,7 +139,7 @@ export async function loadProjects(options: LoadProjectsOptions = {}): Promise<P
 
     return filtered;
   } catch (error) {
-    throw new Error(`Failed to load projects: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Failed to load projects: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   }
 }
 
@@ -182,7 +182,7 @@ export async function loadProjectBySlug(slug: string, language: Language = 'en')
     if (error instanceof Error && error.message.startsWith('Project not found')) {
       throw error;
     }
-    throw new Error(`Failed to load project ${slug}: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Failed to load project ${slug}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   }
 }
 
@@ -191,6 +191,6 @@ export async function loadInterests(language: Language = 'en'): Promise<{ intere
     const module = await import(`../content/interests-${language}.json`);
     return module.default;
   } catch (error) {
-    throw new Error(`Failed to load interests: ${error instanceof Error ? error.message : String(error)}`);
+    throw new Error(`Failed to load interests: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   }
 }
