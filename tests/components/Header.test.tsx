@@ -120,6 +120,42 @@ describe('Header Navigation Logic', () => {
     }
   });
 
+  it('should cancel the deferred scroll when unmounted before navigation completes', () => {
+    vi.useFakeTimers();
+    try {
+      (useLocation as ReturnType<typeof vi.fn>).mockReturnValue({
+        pathname: '/projects/some-project',
+      });
+
+      const getElementByIdSpy = vi.spyOn(document, 'getElementById');
+
+      const { unmount } = render(
+        <BrowserRouter>
+          <LanguageProvider>
+            <Header />
+          </LanguageProvider>
+        </BrowserRouter>
+      );
+
+      const aboutButton = screen.getAllByRole('button').find((btn) =>
+        btn.className?.includes('navLink')
+      );
+      expect(aboutButton).toBeDefined();
+
+      fireEvent.click(aboutButton!);
+      unmount();
+      getElementByIdSpy.mockClear();
+
+      vi.advanceTimersByTime(500);
+
+      // The pending timer must not touch the DOM after teardown
+      expect(getElementByIdSpy).not.toHaveBeenCalled();
+      getElementByIdSpy.mockRestore();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('should scroll to bottom for contact section', () => {
     (useLocation as ReturnType<typeof vi.fn>).mockReturnValue({ pathname: '/' });
     
